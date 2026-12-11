@@ -3,6 +3,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { authRouter } from './routes/authRoutes.js';
+import { eventRouter } from './routes/eventRoutes.js';
 import { errorHandler } from './middleware/errorMiddleware.js';
 
 export function createApp() {
@@ -17,6 +18,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventRouter);
 
   app.use(errorHandler);
 
