@@ -6,8 +6,8 @@ async function bootstrap(): Promise<void> {
   await connectDatabase();
   const app = createApp();
 
-  app.listen(env.port, () => {
-    console.log(`Event Ticket Booking API running on http://localhost:${env.port}`);
+  app.listen(env.port, '127.0.0.1', () => {
+    console.log(`Event Ticket Booking API running on http://127.0.0.1:${env.port}`);
   });
 }
 
