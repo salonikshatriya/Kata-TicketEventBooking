@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { authRouter } from './routes/authRoutes.js';
 import { eventRouter } from './routes/eventRoutes.js';
+import { bookingRouter } from './routes/bookingRoutes.js';
 import { errorHandler } from './middleware/errorMiddleware.js';
 
 export function createApp() {
@@ -19,6 +20,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api/events', eventRouter);
+  app.use('/api/bookings', bookingRouter);
 
   app.use(errorHandler);
 

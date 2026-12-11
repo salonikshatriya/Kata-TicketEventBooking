@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { eventController } from '../controllers/EventController.js';
+import { bookingController } from '../controllers/BookingController.js';
 import { authenticate, requireAdmin } from '../middleware/authMiddleware.js';
 
 export const eventRouter = Router();
@@ -10,6 +11,9 @@ eventRouter.use(authenticate);
 // Static routes before parameterized /:id routes
 eventRouter.get('/search', (req, res, next) => eventController.search(req, res, next));
 eventRouter.get('/', (req, res, next) => eventController.list(req, res, next));
+
+// Authenticated user booking endpoint
+eventRouter.post('/:id/book', (req, res, next) => bookingController.book(req, res, next));
 
 // Admin-only event management
 eventRouter.post('/', requireAdmin, (req, res, next) => eventController.create(req, res, next));
