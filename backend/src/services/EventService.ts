@@ -1,6 +1,14 @@
-import mongoose, { type FilterQuery } from 'mongoose';
+import { type FilterQuery } from 'mongoose';
 import { Event, type IEvent } from '../models/Event.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../errors/AppError.js';
+import {
+  escapeRegex,
+  parseDate,
+  parseNonNegativeInteger,
+  parseNonNegativeNumber,
+  parsePositiveInteger,
+  validateObjectId,
+} from '../utils/validators.js';
 
 export interface EventDTO {
   id: string;
@@ -49,51 +57,6 @@ export function toEventDTO(event: IEvent): EventDTO {
     seatsAvailable: event.seatsAvailable,
     description: event.description ?? '',
   };
-}
-
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function parsePositiveInteger(value: unknown, fieldName: string): number {
-  const num = Number(value);
-  if (!Number.isInteger(num) || num < 1) {
-    throw new BadRequestError(`${fieldName} must be a whole number of at least 1`);
-  }
-  return num;
-}
-
-function parseNonNegativeInteger(value: unknown, fieldName: string): number {
-  const num = Number(value);
-  if (!Number.isInteger(num) || num < 0) {
-    throw new BadRequestError(`${fieldName} must be a whole number of 0 or greater`);
-  }
-  return num;
-}
-
-function parseNonNegativeNumber(value: unknown, fieldName: string): number {
-  const num = Number(value);
-  if (!Number.isFinite(num) || num < 0) {
-    throw new BadRequestError(`${fieldName} must be a non-negative number`);
-  }
-  return num;
-}
-
-function parseDate(value: unknown, fieldName: string): Date {
-  if (typeof value !== 'string' && !(value instanceof Date)) {
-    throw new BadRequestError(`${fieldName} must be a valid date and time`);
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    throw new BadRequestError(`${fieldName} must be a valid date and time`);
-  }
-  return date;
-}
-
-function validateObjectId(id: string): void {
-  if (!mongoose.isValidObjectId(id)) {
-    throw new BadRequestError('Invalid event ID format');
-  }
 }
 
 export class EventService {
@@ -193,7 +156,7 @@ export class EventService {
   }
 
   async updateEvent(id: string, input: CreateEventInput): Promise<EventDTO> {
-    validateObjectId(id);
+    validateObjectId(id, 'event');
 
     const existing = await Event.findById(id);
     if (!existing) {
@@ -256,7 +219,7 @@ export class EventService {
   }
 
   async deleteEvent(id: string): Promise<void> {
-    validateObjectId(id);
+    validateObjectId(id, 'event');
     const deleted = await Event.findByIdAndDelete(id);
     if (!deleted) {
       throw new NotFoundError('Event not found');
@@ -264,7 +227,7 @@ export class EventService {
   }
 
   async addSeats(id: string, seatsInput: unknown): Promise<EventDTO> {
-    validateObjectId(id);
+    validateObjectId(id, 'event');
     const seats = parsePositiveInteger(seatsInput, 'seats');
 
     const updated = await Event.findByIdAndUpdate(
