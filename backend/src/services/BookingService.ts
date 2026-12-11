@@ -1,4 +1,5 @@
-import { Booking, type IBooking, type BookingStatus } from '../models/Booking.js';
+import mongoose from 'mongoose';
+import { Booking, type BookingStatus } from '../models/Booking.js';
 import { Event, type IEvent } from '../models/Event.js';
 import { toEventDTO, type EventDTO } from './EventService.js';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../errors/AppError.js';
@@ -14,7 +15,16 @@ export interface BookingDTO {
   status: BookingStatus;
 }
 
-function toBookingDTO(booking: IBooking, eventDoc: IEvent | null): BookingDTO {
+interface BookingFields {
+  _id: mongoose.Types.ObjectId;
+  user: mongoose.Types.ObjectId;
+  tickets: number;
+  totalPrice: number;
+  bookedAt: Date;
+  status: BookingStatus;
+}
+
+function toBookingDTO(booking: BookingFields, eventDoc: IEvent | null): BookingDTO {
   return {
     id: booking._id.toString(),
     user: booking.user.toString(),

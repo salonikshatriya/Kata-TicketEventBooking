@@ -7,7 +7,7 @@ export class BookingController {
     try {
       const booking = await bookingService.bookTickets(
         req.user!.userId,
-        req.params.id,
+        String(req.params.id),
         req.body?.tickets
       );
       res.status(201).json({ booking });
@@ -27,7 +27,7 @@ export class BookingController {
 
   async cancel(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const booking = await bookingService.cancelBooking(req.user!.userId, req.params.id);
+      const booking = await bookingService.cancelBooking(req.user!.userId, String(req.params.id));
       res.status(200).json({ booking });
     } catch (error) {
       next(error);
