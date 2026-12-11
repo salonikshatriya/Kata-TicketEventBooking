@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 
-let memoryServer: MongoMemoryServer | null = null;
+let memoryServer: { getUri: () => string; stop: () => Promise<void> } | null = null;
 
 /**
  * Connects Mongoose to a dedicated test database.
@@ -14,6 +13,7 @@ export async function connectTestDb(): Promise<void> {
   try {
     await mongoose.connect(testUri, { serverSelectionTimeoutMS: 2000 });
   } catch {
+    const { MongoMemoryServer } = await import('mongodb-memory-server');
     memoryServer = await MongoMemoryServer.create();
     await mongoose.connect(memoryServer.getUri());
   }
